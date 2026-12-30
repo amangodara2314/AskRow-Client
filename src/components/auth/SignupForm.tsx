@@ -1,12 +1,11 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import { Link, useNavigate } from "react-router";
+import { Link } from "react-router";
 import { Input } from "@/components/ui/input";
 import {
   registerUserSchema,
   type RegisterUserRequestBody,
 } from "@/lib/auth/schemas";
-import { authApi, errorMessage } from "@/services/authService";
 import {
   Field,
   PasswordInput,
@@ -16,20 +15,12 @@ import {
 } from "./fields";
 
 export function SignupForm() {
-  const navigate = useNavigate();
   const form = useForm<RegisterUserRequestBody>({
     resolver: zodResolver(registerUserSchema),
     mode: "onTouched",
     defaultValues: { name: "", email: "", password: "" },
   });
-  const submit = form.handleSubmit(async (values) => {
-    try {
-      await authApi.register(values);
-      navigate("/verify-email", { state: { email: values.email } });
-    } catch (e) {
-      form.setError("root", { message: errorMessage(e) });
-    }
-  });
+  const submit = form.handleSubmit(async (values) => {});
   return (
     <form onSubmit={submit} noValidate className="space-y-3">
       <ServerError message={form.formState.errors.root?.message} />

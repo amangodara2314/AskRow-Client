@@ -11,12 +11,6 @@ import {
   InputOTPSlot,
 } from "@/components/ui/input-otp";
 import { verifyOtpSchema, type VerifyOtpRequestBody } from "@/lib/auth/schemas";
-import {
-  AFTER_AUTH_PATH,
-  RESEND_COOLDOWN_SECONDS,
-  authApi,
-  errorMessage,
-} from "@/services/authService";
 import { Field, ServerError, SubmitButton } from "./fields";
 
 export function OtpVerificationForm({ email }: { email: string }) {
@@ -38,34 +32,14 @@ export function OtpVerificationForm({ email }: { email: string }) {
   }, [wait]);
   useEffect(() => {
     if (!done) return;
-    const t = setTimeout(
-      () => navigate(AFTER_AUTH_PATH, { replace: true }),
-      1200,
-    );
+    const t = setTimeout(() => navigate("/dashboard", { replace: true }), 1200);
     return () => clearTimeout(t);
   }, [done, navigate]);
 
-  const submit = form.handleSubmit(async (values) => {
-    try {
-      await authApi.verifyOtp(values);
-      setDone(true);
-    } catch (e) {
-      form.setError("root", { message: errorMessage(e) });
-    }
-  });
+  const submit = form.handleSubmit(async (values) => {});
   const resend = async () => {
     setSending(true);
     setNotice(undefined);
-    try {
-      await authApi.resendOtp(email);
-      form.reset();
-      setWait(RESEND_COOLDOWN_SECONDS);
-      setNotice({ ok: true, text: "A new code is on its way." });
-    } catch (e) {
-      setNotice({ ok: false, text: errorMessage(e) });
-    } finally {
-      setSending(false);
-    }
   };
 
   if (done)

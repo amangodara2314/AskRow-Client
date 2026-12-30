@@ -1,29 +1,24 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import { Link, useNavigate } from "react-router";
+import { Link } from "react-router";
 import { Input } from "@/components/ui/input";
 import { loginUserSchema, type LoginUserRequestBody } from "@/lib/auth/schemas";
-import { AFTER_AUTH_PATH, authApi, errorMessage } from "@/services/authService";
 import { Field, PasswordInput, ServerError, SubmitButton } from "./fields";
+import useLogin from "@/hooks/auth/useLogin";
 
 export function LoginForm() {
-  const navigate = useNavigate();
+  const { mutate, isPending, error } = useLogin();
   const form = useForm<LoginUserRequestBody>({
     resolver: zodResolver(loginUserSchema),
     mode: "onTouched",
     defaultValues: { email: "", password: "" },
   });
-  const submit = form.handleSubmit(async (values) => {
-    try {
-      await authApi.login(values);
-      navigate(AFTER_AUTH_PATH, { replace: true });
-    } catch (e) {
-      form.setError("root", { message: errorMessage(e) });
-    }
+  const submit = form.handleSubmit((values) => {
+    mutate(values);
   });
   return (
     <form onSubmit={submit} noValidate className="space-y-3">
-      <ServerError message={form.formState.errors.root?.message} />
+      <ServerError message={error?.message} />
       <Field control={form.control} name="email" label="Email">
         {(f) => (
           <Input
@@ -55,7 +50,7 @@ export function LoginForm() {
           />
         )}
       </Field>
-      <SubmitButton busy={form.formState.isSubmitting}>Sign In</SubmitButton>
+      <SubmitButton busy={isPending}>Log In</SubmitButton>
     </form>
   );
 }

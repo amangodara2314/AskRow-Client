@@ -1,29 +1,13 @@
+import api, { type ApiResponse } from "@/configs/api";
 import type {
   LoginUserRequestBody,
-  RegisterUserRequestBody,
-  VerifyOtpRequestBody,
+  //   RegisterUserRequestBody,
+  //   VerifyOtpRequestBody,
 } from "@/lib/auth/schemas";
+import type { LoginUserResponse } from "@/types/auth.types";
 
-async function notConnected(): Promise<never> {
-  throw new Error(
-    "Authentication isn't connected yet (see services/authApi.ts).",
-  );
-}
-
-export const authApi: {
-  login(body: LoginUserRequestBody): Promise<void>;
-  register(body: RegisterUserRequestBody): Promise<void>;
-  verifyOtp(body: VerifyOtpRequestBody): Promise<void>;
-  resendOtp(email: string): Promise<void>;
-} = {
-  login: notConnected,
-  register: notConnected,
-  verifyOtp: notConnected,
-  resendOtp: notConnected,
+export const loginUser = async (data: LoginUserRequestBody) => {
+  return await api
+    .post<ApiResponse<LoginUserResponse>>("/auth/login", data)
+    .then((response) => response.data);
 };
-
-export const AFTER_AUTH_PATH = "/";
-export const RESEND_COOLDOWN_SECONDS = 0;
-
-export const errorMessage = (e: unknown) =>
-  e instanceof Error ? e.message : "The request failed. Please try again.";
