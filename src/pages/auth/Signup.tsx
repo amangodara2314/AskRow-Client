@@ -1,4 +1,4 @@
-import { AuthLayout } from "@/components/auth/AuthLayout";
+import { AuthLayout } from "@/layouts/AuthLayout";
 import { SignupForm } from "@/components/auth/SignupForm";
 import { Switch } from "@/components/auth/Switch";
 

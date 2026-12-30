@@ -3,6 +3,11 @@ import Home from "./pages/Home";
 import { Login } from "./pages/auth/Login";
 import { Signup } from "./pages/auth/Signup";
 import { VerifyEmailPage } from "./pages/auth/VerifyEmail";
+import { DashboardLayout } from "./layouts/DashboardLayout";
+import Chat from "./pages/dashboard/Chat";
+import Databases from "./pages/dashboard/Databases";
+import Settings from "./pages/dashboard/Settings";
+import History from "./pages/dashboard/History";
 
 export default function AppRouter() {
   const routes = createBrowserRouter([
@@ -21,6 +26,28 @@ export default function AppRouter() {
     {
       path: "/verify-email",
       element: <VerifyEmailPage />,
+    },
+    {
+      path: "/dashboard",
+      element: <DashboardLayout />,
+      children: [
+        {
+          index: true,
+          element: <Chat />,
+        },
+        {
+          path: "databases",
+          element: <Databases />,
+        },
+        {
+          path: "history",
+          element: <History />,
+        },
+        {
+          path: "settings",
+          element: <Settings />,
+        },
+      ],
     },
   ]);
   return <RouterProvider router={routes} />;

@@ -43,7 +43,7 @@ export function Bars({ rows }: { rows: Query["rows"] }) {
   );
 }
 
-function exportCsv({ head, rows }: Query) {
+export function exportCsv({ head, rows }: Query) {
   const url = URL.createObjectURL(
     new Blob([[head, ...rows].map((r) => r.join(",")).join("\n")], {
       type: "text/csv",

@@ -1,5 +1,5 @@
 import * as z from "zod";
-import { AuthLayout } from "@/components/auth/AuthLayout";
+import { AuthLayout } from "@/layouts/AuthLayout";
 import { OtpVerificationForm } from "@/components/auth/OtpVerificationForm";
 import { Navigate, useLocation } from "react-router";
 import { Switch } from "@/components/auth/Switch";
