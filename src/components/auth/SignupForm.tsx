@@ -13,17 +13,22 @@ import {
   ServerError,
   SubmitButton,
 } from "./fields";
+import useRegister from "@/hooks/auth/useRegister";
 
 export function SignupForm() {
+  const { mutate, isPending, error } = useRegister();
   const form = useForm<RegisterUserRequestBody>({
     resolver: zodResolver(registerUserSchema),
     mode: "onTouched",
     defaultValues: { name: "", email: "", password: "" },
   });
-  const submit = form.handleSubmit(async (values) => {});
+  const submit = form.handleSubmit((values) => {
+    console.log("values", values);
+    mutate(values);
+  });
   return (
     <form onSubmit={submit} noValidate className="space-y-3">
-      <ServerError message={form.formState.errors.root?.message} />
+      <ServerError message={error?.message} />
       <Field control={form.control} name="name" label="Full Name">
         {(f) => <Input {...f} autoComplete="name" placeholder="John Doe" />}
       </Field>
@@ -51,9 +56,7 @@ export function SignupForm() {
           />
         )}
       </Field>
-      <SubmitButton busy={form.formState.isSubmitting}>
-        Create Account
-      </SubmitButton>
+      <SubmitButton busy={isPending}>Create Account</SubmitButton>
       <p className="text-center text-xs text-muted-foreground">
         By creating an account, you agree to our{" "}
         <Link to="/terms" className="underline">

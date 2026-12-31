@@ -2,19 +2,13 @@ import axios from "axios";
 
 const baseURL = import.meta.env.VITE_API_URL;
 
-export type ApiResponse<T> = {
-  message: string;
-  success: boolean;
-  data: T;
-};
-
 const api = axios.create({
   baseURL,
   withCredentials: true,
 });
 
 api.interceptors.response.use(
-  (response) => response,
+  (response) => response.data,
   (error) => {
     const isAxiosError = error.isAxiosError === true;
     const requestUrl = error.config?.url?.split("?")[0].replace(/\/+$/, "");

@@ -6,3 +6,7 @@ export type LoginUserResponse = {
   accessToken: string;
   sessionId: string;
 };
+
+export type RegisterUserResponse = {
+  isVerified: boolean;
+};

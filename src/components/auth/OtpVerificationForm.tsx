@@ -55,7 +55,7 @@ export function OtpVerificationForm({ email }: { email: string }) {
   return (
     <form onSubmit={submit} noValidate className="space-y-3">
       <ServerError message={form.formState.errors.root?.message} />
-      <Field control={form.control} name="otp" label="Verification code">
+      <Field control={form.control} name="otp" label="">
         {(f) => (
           <InputOTP
             {...f}
@@ -63,6 +63,7 @@ export function OtpVerificationForm({ email }: { email: string }) {
             pattern={REGEXP_ONLY_DIGITS}
             inputMode="numeric"
             disabled={form.formState.isSubmitting}
+            containerClassName="w-full justify-center"
           >
             <InputOTPGroup>
               {[0, 1, 2, 3, 4, 5].map((i) => (

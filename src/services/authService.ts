@@ -1,13 +1,18 @@
-import api, { type ApiResponse } from "@/configs/api";
+import api from "@/configs/api";
 import type {
   LoginUserRequestBody,
-  //   RegisterUserRequestBody,
+  RegisterUserRequestBody,
   //   VerifyOtpRequestBody,
 } from "@/lib/auth/schemas";
-import type { LoginUserResponse } from "@/types/auth.types";
+import type {
+  LoginUserResponse,
+  RegisterUserResponse,
+} from "@/types/auth.types";
 
 export const loginUser = async (data: LoginUserRequestBody) => {
-  return await api
-    .post<ApiResponse<LoginUserResponse>>("/auth/login", data)
-    .then((response) => response.data);
+  return await api.post<LoginUserResponse>("/auth/login", data);
+};
+
+export const registerUser = async (data: RegisterUserRequestBody) => {
+  return await api.post<RegisterUserResponse>("/auth/register", data);
 };

@@ -11,10 +11,11 @@ export default function useLogin() {
     mutationFn: loginUser,
     onSuccess: (res) => {
       console.log("Login data", res);
-      const { accessToken, sessionId, ...userData } = res.data;
+      const { accessToken, name, email, isVerified, _id } = res.data;
+      const userData = { name, email, isVerified, _id };
       queryClient.setQueryData(queryKeys.auth.currentUser, userData);
       setCookie("accessToken", accessToken, 7, "/");
-      navigate("/", { replace: true });
+      navigate("/dashboard", { replace: true });
     },
 
     onError: (error: any) => {
