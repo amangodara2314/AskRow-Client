@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { Database, Plus, Trash2 } from "lucide-react";
+import { Plus, Trash2 } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -21,6 +21,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { DatabaseIcon } from "@/components/dashboard/DatabaseIcon";
 import { PageHeader, useDashboard } from "@/layouts/DashboardLayout";
 
 const fields = [
@@ -110,7 +111,10 @@ export default function Databases() {
       <ul className="divide-y divide-border rounded-lg border border-border empty:hidden">
         {dbs.map((d) => (
           <li key={d.id} className="flex items-center gap-3 p-4">
-            <Database className="size-5 shrink-0 text-muted-foreground" />
+            <DatabaseIcon
+              type={d.type}
+              className="size-5 text-muted-foreground"
+            />
             <div className="min-w-0 flex-1">
               <p className="font-medium">{d.name}</p>
               <p className="truncate text-sm text-muted-foreground">

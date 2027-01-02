@@ -12,8 +12,10 @@ import {
 } from "@/components/ui/input-otp";
 import { verifyOtpSchema, type VerifyOtpRequestBody } from "@/lib/auth/schemas";
 import { Field, ServerError, SubmitButton } from "./fields";
+import useVerifyEmail from "@/hooks/auth/useVerifyEmail";
 
 export function OtpVerificationForm({ email }: { email: string }) {
+  const { mutate, isPending, error } = useVerifyEmail();
   const navigate = useNavigate();
   const [done, setDone] = useState(false);
   const [sending, setSending] = useState(false);
@@ -30,13 +32,17 @@ export function OtpVerificationForm({ email }: { email: string }) {
     const t = setTimeout(() => setWait(wait - 1), 1000);
     return () => clearTimeout(t);
   }, [wait]);
+
   useEffect(() => {
     if (!done) return;
     const t = setTimeout(() => navigate("/dashboard", { replace: true }), 1200);
     return () => clearTimeout(t);
   }, [done, navigate]);
 
-  const submit = form.handleSubmit(async (values) => {});
+  const submit = form.handleSubmit((values) => {
+    mutate(values);
+  });
+
   const resend = async () => {
     setSending(true);
     setNotice(undefined);
@@ -54,7 +60,7 @@ export function OtpVerificationForm({ email }: { email: string }) {
     );
   return (
     <form onSubmit={submit} noValidate className="space-y-3">
-      <ServerError message={form.formState.errors.root?.message} />
+      <ServerError message={error?.message} />
       <Field control={form.control} name="otp" label="">
         {(f) => (
           <InputOTP
@@ -77,15 +83,13 @@ export function OtpVerificationForm({ email }: { email: string }) {
           </InputOTP>
         )}
       </Field>
-      <SubmitButton busy={form.formState.isSubmitting}>
-        Verify Email
-      </SubmitButton>
+      <SubmitButton busy={isPending}>Verify Email</SubmitButton>
       <Button
         type="button"
         variant="ghost"
         className="w-full"
         onClick={resend}
-        disabled={sending || wait > 0}
+        disabled={isPending || wait > 0}
       >
         {sending
           ? "Sending…"

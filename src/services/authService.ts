@@ -2,17 +2,33 @@ import api from "@/configs/api";
 import type {
   LoginUserRequestBody,
   RegisterUserRequestBody,
-  //   VerifyOtpRequestBody,
+  VerifyOtpRequestBody,
 } from "@/lib/auth/schemas";
 import type {
   LoginUserResponse,
   RegisterUserResponse,
 } from "@/types/auth.types";
+import type { SuccessResponse } from "@/types/api.types";
 
 export const loginUser = async (data: LoginUserRequestBody) => {
-  return await api.post<LoginUserResponse>("/auth/login", data);
+  const response = await api.post<SuccessResponse<LoginUserResponse>>(
+    "/auth/login",
+    data,
+  );
+  return response.data;
 };
 
 export const registerUser = async (data: RegisterUserRequestBody) => {
-  return await api.post<RegisterUserResponse>("/auth/register", data);
+  const response = await api.post<SuccessResponse<RegisterUserResponse>>(
+    "/auth/register",
+    data,
+  );
+  return response.data;
+};
+
+export const verifyEmail = async (data: VerifyOtpRequestBody) => {
+  const response = await api.post<
+    SuccessResponse<Pick<LoginUserResponse, "accessToken" | "sessionId">>
+  >("/auth/verify-email", data);
+  return response.data;
 };

@@ -10,3 +10,8 @@ export type LoginUserResponse = {
 export type RegisterUserResponse = {
   isVerified: boolean;
 };
+
+export type VerifyOtp = {
+  email: string;
+  otp: string;
+};

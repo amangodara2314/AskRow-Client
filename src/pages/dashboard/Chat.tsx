@@ -1,19 +1,21 @@
-import { useState, type FormEvent } from "react";
-import { ArrowUp, Check, Download, Loader2 } from "lucide-react";
-import { Link } from "react-router";
+import { useRef, useState } from "react";
+import { Check, Download, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { queries, type Query } from "@/constants/landing-data";
 import { Bars, exportCsv } from "@/components/landing/Playground";
 import { useDashboard } from "@/layouts/DashboardLayout";
+import { ChatComposer } from "@/components/dashboard/ChatComposer";
+
+// Generic starters that make sense for any schema
+const starters = [
+  [
+    "Explore schema",
+    "What tables are in this database and how are they related?",
+  ],
+  ["Count records", "How many records does each table have?"],
+  ["Recent activity", "Show the most recently added records."],
+];
 
 function Answer({ query }: { query: Query }) {
   return (
@@ -77,107 +79,99 @@ function Answer({ query }: { query: Query }) {
 export default function Chat() {
   const { dbs, chat, setDb, send } = useDashboard();
   const [text, setText] = useState("");
+  const input = useRef<HTMLTextAreaElement>(null);
+  const empty = !chat.messages.length;
   const connected = dbs.some((d) => d.id === chat.db);
   const busy = chat.messages.some((m) => m.pending);
-  const submit = (e: FormEvent) => {
-    e.preventDefault();
+  const hour = new Date().getHours();
+  const greeting =
+    hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
+  const submit = () => {
     if (!text.trim() || busy || !connected) return;
     send(text.trim());
     setText("");
   };
+  const composer = (
+    <ChatComposer
+      dbs={dbs}
+      dbId={chat.db}
+      locked={!empty}
+      busy={busy}
+      value={text}
+      inputRef={input}
+      onDbChange={setDb}
+      onChange={setText}
+      onSend={submit}
+    />
+  );
+
   return (
     <div className="flex h-full flex-col">
-      <div className="flex flex-wrap items-center gap-3 border-b border-border px-4 py-2">
-        <Select
-          value={connected ? chat.db : ""}
-          onValueChange={setDb}
-          disabled={chat.messages.length > 0}
-        >
-          <SelectTrigger className="w-full sm:w-72" aria-label="Database">
-            <SelectValue placeholder="Select a database" />
-          </SelectTrigger>
-          <SelectContent>
-            {dbs.map((d) => (
-              <SelectItem key={d.id} value={d.id}>
-                {d.name} ({d.type})
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        {!connected && (
-          <Link to="/dashboard/databases" className="text-sm underline">
-            {chat.messages.length
-              ? "This database was removed"
-              : "Choose or add a database"}
-          </Link>
-        )}
-      </div>
-      <div className="min-h-0 flex-1 overflow-y-auto px-4 py-6">
-        <div className="mx-auto max-w-3xl space-y-6" aria-live="polite">
-          {!chat.messages.length && (
-            <div className="pt-10 text-center">
-              <h1 className="text-2xl font-semibold tracking-tight">
-                What do you want to know?
-              </h1>
-              <div className="mt-6 grid gap-2 sm:grid-cols-2">
-                {queries.map((x) => (
-                  <Button
-                    key={x.q}
-                    variant="outline"
-                    disabled={!connected}
-                    className="h-auto whitespace-normal py-3 text-left"
-                    onClick={() => send(x.q)}
-                  >
-                    {x.q}
-                  </Button>
-                ))}
-              </div>
+      <header className="border-b border-border px-4 py-3">
+        <h1 className="truncate text-sm font-medium">
+          {chat.messages[0]?.q ?? "New chat"}
+        </h1>
+      </header>
+      {empty ? (
+        <div className="flex min-h-0 flex-1 overflow-y-auto px-4 py-8">
+          <div className="m-auto w-full max-w-2xl text-center motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-4 motion-safe:duration-500">
+            <h2 className="text-balance text-3xl font-semibold tracking-tight">
+              {greeting}, John
+              <br />
+              What can I <span className="text-primary">find for you?</span>
+            </h2>
+            <div className="mt-8">{composer}</div>
+            <div className="mt-4 flex flex-wrap justify-center gap-2">
+              {starters.map(([label, prompt]) => (
+                <Button
+                  key={label}
+                  variant="outline"
+                  size="sm"
+                  className="rounded-full"
+                  disabled={!connected}
+                  onClick={() => {
+                    setText(prompt);
+                    input.current?.focus();
+                  }}
+                >
+                  {label}
+                </Button>
+              ))}
             </div>
-          )}
-          {chat.messages.map((m, i) => {
-            const query = queries.find((x) => x.q === m.q);
-            return (
-              <div key={`${chat.id}-${i}`} className="space-y-4">
-                <p className="ml-auto w-fit max-w-md rounded-lg bg-primary px-3 py-2 text-sm text-primary-foreground">
-                  {m.q}
-                </p>
-                {m.pending ? (
-                  <p className="flex items-center gap-2 text-sm text-muted-foreground">
-                    <Loader2 className="size-4 motion-safe:animate-spin" />
-                    Generating and running SQL…
-                  </p>
-                ) : query ? (
-                  <Answer query={query} />
-                ) : (
-                  <p className="text-sm text-muted-foreground">
-                    Design preview: only the sample questions have answers.
-                  </p>
-                )}
-              </div>
-            );
-          })}
+          </div>
         </div>
-      </div>
-      <form
-        onSubmit={submit}
-        className="mx-auto flex w-full max-w-3xl gap-2 p-4"
-      >
-        <Input
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          placeholder="Ask a question about your data"
-          aria-label="Question"
-          disabled={!connected}
-        />
-        <Button
-          type="submit"
-          size="icon"
-          aria-label="Send"
-          disabled={!text.trim() || busy || !connected}
-        >
-          <ArrowUp />
-        </Button>
-      </form>
+      ) : (
+        <>
+          <div className="min-h-0 flex-1 overflow-y-auto px-4 py-6">
+            <div className="mx-auto max-w-3xl space-y-6" aria-live="polite">
+              {chat.messages.map((m, i) => {
+                const query = queries.find((x) => x.q === m.q);
+                return (
+                  <div key={`${chat.id}-${i}`} className="space-y-4">
+                    <p className="ml-auto w-fit max-w-md rounded-lg bg-primary px-3 py-2 text-sm text-primary-foreground">
+                      {m.q}
+                    </p>
+                    {m.pending ? (
+                      <p className="flex items-center gap-2 text-sm text-muted-foreground">
+                        <Loader2 className="size-4 motion-safe:animate-spin" />
+                        Generating and running SQL…
+                      </p>
+                    ) : query ? (
+                      <Answer query={query} />
+                    ) : (
+                      <p className="text-sm text-muted-foreground">
+                        Design preview: open a sample conversation to see the
+                        answer layout.
+                      </p>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+          <div className="mx-auto w-full max-w-3xl p-4">{composer}</div>
+        </>
+      )}
     </div>
   );
 }
