@@ -13,7 +13,7 @@ createRoot(document.getElementById("root")!).render(
     <QueryClientProvider client={queryClient}>
       <App />
       {import.meta.env.DEV && <ReactQueryDevtools initialIsOpen={false} />}
-      <Toaster />
+      <Toaster richColors />
     </QueryClientProvider>
   </StrictMode>,
 );

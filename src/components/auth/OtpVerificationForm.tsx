@@ -13,14 +13,17 @@ import {
 import { verifyOtpSchema, type VerifyOtpRequestBody } from "@/lib/auth/schemas";
 import { Field, ServerError, SubmitButton } from "./fields";
 import useVerifyEmail from "@/hooks/auth/useVerifyEmail";
+import useResendOtp from "@/hooks/auth/useResendOtp";
 
 export function OtpVerificationForm({ email }: { email: string }) {
   const { mutate, isPending, error } = useVerifyEmail();
-  const navigate = useNavigate();
-  const [done, setDone] = useState(false);
-  const [sending, setSending] = useState(false);
+  const {
+    mutateAsync: resendOtp,
+    isPending: sending,
+    error: resendOtpError,
+  } = useResendOtp();
   const [wait, setWait] = useState(0);
-  const [notice, setNotice] = useState<{ ok: boolean; text: string }>();
+  const [notice, setNotice] = useState("");
   const form = useForm<VerifyOtpRequestBody>({
     resolver: zodResolver(verifyOtpSchema),
     mode: "onSubmit",
@@ -33,34 +36,22 @@ export function OtpVerificationForm({ email }: { email: string }) {
     return () => clearTimeout(t);
   }, [wait]);
 
-  useEffect(() => {
-    if (!done) return;
-    const t = setTimeout(() => navigate("/dashboard", { replace: true }), 1200);
-    return () => clearTimeout(t);
-  }, [done, navigate]);
-
   const submit = form.handleSubmit((values) => {
     mutate(values);
   });
 
   const resend = async () => {
-    setSending(true);
-    setNotice(undefined);
+    setNotice("");
+    const data = await resendOtp(email);
+    setWait(data.data.retryCooldown);
+    setNotice(
+      data.message || "Verification code resent. Please check your email.",
+    );
   };
 
-  if (done)
-    return (
-      <p
-        role="status"
-        className="flex items-center gap-2 motion-safe:animate-in motion-safe:zoom-in-95"
-      >
-        <CheckCircle2 className="text-primary" />
-        Email verified. Redirecting…
-      </p>
-    );
   return (
     <form onSubmit={submit} noValidate className="space-y-3">
-      <ServerError message={error?.message} />
+      <ServerError message={error?.message || resendOtpError?.message} />
       <Field control={form.control} name="otp" label="">
         {(f) => (
           <InputOTP
@@ -83,7 +74,7 @@ export function OtpVerificationForm({ email }: { email: string }) {
           </InputOTP>
         )}
       </Field>
-      <SubmitButton busy={isPending}>Verify Email</SubmitButton>
+      <SubmitButton busy={isPending || sending}>Verify Email</SubmitButton>
       <Button
         type="button"
         variant="ghost"
@@ -98,11 +89,8 @@ export function OtpVerificationForm({ email }: { email: string }) {
             : "Resend code"}
       </Button>
       {notice && (
-        <p
-          role="status"
-          className={`text-center text-sm ${notice.ok ? "text-primary" : "text-destructive"}`}
-        >
-          {notice.text}
+        <p role="status" className={`text-center text-sm text-primary`}>
+          {notice}
         </p>
       )}
     </form>

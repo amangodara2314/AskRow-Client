@@ -13,7 +13,7 @@ export default function AuthenticateLayout({
 
   if (isPending) {
     return (
-      <div className="min-h-screen w-full flex justify-between items-center">
+      <div className="flex min-h-screen w-screen items-center justify-center">
         <Spinner />
       </div>
     );

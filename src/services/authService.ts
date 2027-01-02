@@ -44,7 +44,7 @@ export const getMe = async () => {
 };
 
 export const resendOtp = async (email: string) => {
-  const response = await api.post<SuccessResponse<{ message: string }>>(
+  const response = await api.post<SuccessResponse<{ retryCooldown: number }>>(
     "/auth/resend-otp",
     { email },
   );
