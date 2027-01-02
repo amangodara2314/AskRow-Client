@@ -22,7 +22,8 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { DatabaseIcon } from "@/components/dashboard/DatabaseIcon";
-import { PageHeader, useDashboard } from "@/layouts/DashboardLayout";
+import { PageHeader } from "@/components/dashboard/PageHeader";
+import { useDashboardContext } from "@/hooks/dashboard/useDashboardContext";
 
 const fields = [
   ["name", "Connection name", "text"],
@@ -34,7 +35,7 @@ const fields = [
 ];
 
 export default function Databases() {
-  const { dbs, setDbs } = useDashboard();
+  const { dbs, setDbs } = useDashboardContext();
   const [open, setOpen] = useState(false);
   const add = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();

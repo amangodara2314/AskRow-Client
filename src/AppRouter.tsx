@@ -8,6 +8,7 @@ import Chat from "./pages/dashboard/Chat";
 import Databases from "./pages/dashboard/Databases";
 import Settings from "./pages/dashboard/Settings";
 import History from "./pages/dashboard/History";
+import AuthenticateLayout from "./layouts/AuthenticateLayout";
 
 export default function AppRouter() {
   const routes = createBrowserRouter([
@@ -29,7 +30,11 @@ export default function AppRouter() {
     },
     {
       path: "/dashboard",
-      element: <DashboardLayout />,
+      element: (
+        <AuthenticateLayout>
+          <DashboardLayout />
+        </AuthenticateLayout>
+      ),
       children: [
         {
           index: true,

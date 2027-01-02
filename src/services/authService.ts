@@ -32,3 +32,21 @@ export const verifyEmail = async (data: VerifyOtpRequestBody) => {
   >("/auth/verify-email", data);
   return response.data;
 };
+
+export const getMe = async () => {
+  const response =
+    await api.get<
+      SuccessResponse<
+        Pick<LoginUserResponse, "name" | "email" | "isVerified" | "_id">
+      >
+    >("/auth/me");
+  return response.data.data;
+};
+
+export const resendOtp = async (email: string) => {
+  const response = await api.post<SuccessResponse<{ message: string }>>(
+    "/auth/resend-otp",
+    { email },
+  );
+  return response.data;
+};

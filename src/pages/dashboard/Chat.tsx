@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { queries, type Query } from "@/constants/landing-data";
 import { Bars, exportCsv } from "@/components/landing/Playground";
-import { useDashboard } from "@/layouts/DashboardLayout";
+import { useDashboardContext } from "@/hooks/dashboard/useDashboardContext";
 import { ChatComposer } from "@/components/dashboard/ChatComposer";
 
 // Generic starters that make sense for any schema
@@ -77,7 +77,7 @@ function Answer({ query }: { query: Query }) {
 }
 
 export default function Chat() {
-  const { dbs, chat, setDb, send } = useDashboard();
+  const { dbs, chat, setDb, send } = useDashboardContext();
   const [text, setText] = useState("");
   const input = useRef<HTMLTextAreaElement>(null);
   const empty = !chat.messages.length;

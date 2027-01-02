@@ -10,11 +10,16 @@ export default function useLogin() {
   return useMutation({
     mutationFn: loginUser,
     onSuccess: (res) => {
-      console.log("Login data", res);
       const { accessToken, name, email, isVerified, _id } = res.data;
       const userData = { name, email, isVerified, _id };
-      queryClient.setQueryData(queryKeys.auth.currentUser, userData);
-      setCookie("accessToken", accessToken, 7, "/");
+      if (accessToken) {
+        setCookie("accessToken", accessToken, 7, "/");
+      }
+
+      queryClient.setQueryData(queryKeys.auth.currentUser, userData, {
+        updatedAt: Date.now(),
+      });
+
       navigate("/dashboard", { replace: true });
     },
 

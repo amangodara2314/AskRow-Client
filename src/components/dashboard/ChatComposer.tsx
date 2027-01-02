@@ -9,7 +9,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import type { Db } from "../../layouts/DashboardLayout";
+import type { Db } from "@/types/dashboard.types";
 import { DatabaseIcon } from "./DatabaseIcon";
 
 type Props = {

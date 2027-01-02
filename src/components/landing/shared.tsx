@@ -13,8 +13,8 @@ export const links = [
 
 export function Logo() {
   return (
-    <a
-      href="#top"
+    <Link
+      to="/"
       className="flex items-center gap-2 font-semibold tracking-tight text-foreground"
     >
       <svg viewBox="0 0 24 24" className="size-6" aria-hidden="true">
@@ -37,7 +37,7 @@ export function Logo() {
         />
       </svg>
       AskRow
-    </a>
+    </Link>
   );
 }
 

@@ -1,5 +1,5 @@
 import { queries } from "@/constants/landing-data";
-import { PageHeader } from "@/layouts/DashboardLayout";
+import { PageHeader } from "@/components/dashboard/PageHeader";
 
 const runs = [
   {
